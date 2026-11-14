@@ -5,10 +5,11 @@ import { AUTH_ROUTES } from "@/auth/constants";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const navItems = [
-  { label: "Problema", href: "#problema" },
-  { label: "Solução", href: "#solucao" },
-  { label: "Processo", href: "#processo" },
-  { label: "Impacto", href: "#impacto" },
+  { label: "O EDU", href: "#edu" },
+  { label: "Disciplinas", href: "#disciplinas" },
+  { label: "Para quem", href: "#para-quem" },
+  { label: "Escolas", href: "#escolas" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 const Navbar = () => {
@@ -36,11 +37,11 @@ const Navbar = () => {
       }`}
     >
       <div className="flex items-center justify-between px-5 md:px-8 py-4 md:py-6 relative z-50">
-        <a href="#" className="text-foreground text-sm tracking-[0.2em] uppercase font-light">
+        <a href="#top" className="text-foreground text-sm tracking-[0.2em] uppercase font-light">
           Mentor <span className="text-primary">Digital</span>
         </a>
 
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden lg:flex items-center gap-7 xl:gap-10">
           {navItems.map((item) => (
             <MagneticWrap key={item.label}>
               <a
@@ -53,7 +54,7 @@ const Navbar = () => {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           <ThemeToggle />
           <MagneticWrap>
             <a
@@ -74,7 +75,7 @@ const Navbar = () => {
         </div>
 
         {/* Mobile controls */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <ThemeToggle />
           <button
             onClick={() => setOpen(!open)}
@@ -110,7 +111,7 @@ const Navbar = () => {
             animate={{ clipPath: "circle(150% at calc(100% - 44px) 28px)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 44px) 28px)" }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 bg-background flex flex-col md:hidden z-40"
+            className="fixed inset-0 bg-background flex flex-col lg:hidden z-40"
           >
             {/* Decorative background elements */}
             <motion.div
@@ -125,7 +126,7 @@ const Navbar = () => {
             />
 
             {/* Nav content */}
-            <div className="flex flex-col justify-center flex-1 px-8 pt-20">
+            <div className="flex flex-col justify-center flex-1 px-8 pt-20 pb-6 overflow-y-auto">
               {/* Section label */}
               <motion.span
                 initial={{ opacity: 0, x: -20 }}
@@ -153,12 +154,12 @@ const Navbar = () => {
                     <a
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="group flex items-center gap-4 py-4 border-b border-foreground/5 active:pl-2 transition-all"
+                      className="group flex items-center gap-4 py-3 border-b border-foreground/5 active:pl-2 transition-all"
                     >
                       <span className="text-[10px] tracking-wider text-primary/40 font-light tabular-nums">
                         0{i + 1}
                       </span>
-                      <span className="text-[clamp(1.6rem,7vw,2.5rem)] font-thin tracking-wide text-foreground group-active:text-primary transition-colors">
+                      <span className="text-[clamp(1.4rem,6vw,2rem)] font-thin tracking-wide text-foreground group-active:text-primary transition-colors">
                         {item.label}
                       </span>
                       <motion.span
@@ -179,7 +180,7 @@ const Navbar = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
-                className="mt-10"
+                className="mt-8"
               >
                 <a
                   href={AUTH_ROUTES.alunoLogin}

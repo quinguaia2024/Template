@@ -3,31 +3,49 @@ import CursorFollower from "@/components/landing/CursorFollower";
 import Navbar from "@/components/landing/Navbar";
 import HeroSection from "@/components/landing/HeroSection";
 import ProblemSection from "@/components/landing/ProblemSection";
+import EduOverviewSection from "@/components/landing/EduOverviewSection";
 import SolutionSection from "@/components/landing/SolutionSection";
-import VideoSection from "@/components/landing/VideoSection";
+import DisciplinesSection from "@/components/landing/DisciplinesSection";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
+import AudienceSection from "@/components/landing/AudienceSection";
 import ImpactSection from "@/components/landing/ImpactSection";
+import VideoSection from "@/components/landing/VideoSection";
+import SchoolsSection from "@/components/landing/SchoolsSection";
+import GuidesSection from "@/components/landing/GuidesSection";
+import FaqSection from "@/components/landing/FaqSection";
 import CTASection from "@/components/landing/CTASection";
 import Footer from "@/components/landing/Footer";
 import SectionDivider from "@/components/landing/SectionDivider";
 
 const Index = () => {
   return (
-    <div className="landing-page min-h-screen bg-background">
+    <div id="top" className="landing-page min-h-screen bg-background">
       <CursorFollower />
       <Navbar />
       <HeroSection />
       <SectionDivider variant="wave" />
       <ProblemSection />
       <SectionDivider variant="pulse" />
-      <SolutionSection />
+      <EduOverviewSection />
       <SectionDivider variant="orbit" />
-      <VideoSection />
+      <SolutionSection />
       <SectionDivider variant="glitch" />
-      <HowItWorksSection />
+      <DisciplinesSection />
       <SectionDivider variant="wave" />
-      <ImpactSection />
+      <HowItWorksSection />
       <SectionDivider variant="pulse" />
+      <AudienceSection />
+      <SectionDivider variant="orbit" />
+      <ImpactSection />
+      <SectionDivider variant="glitch" />
+      <VideoSection />
+      <SectionDivider variant="wave" />
+      <SchoolsSection />
+      <SectionDivider variant="pulse" />
+      <GuidesSection />
+      <SectionDivider variant="orbit" />
+      <FaqSection />
+      <SectionDivider variant="glitch" />
       <CTASection />
       <Footer />
       <EduCompanion />

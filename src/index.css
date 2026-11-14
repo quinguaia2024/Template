@@ -230,3 +230,11 @@
     font-weight: 500;
   }
 }
+
+@layer base {
+  /* Anchor navigation must clear the fixed navbar. */
+  section[id],
+  div[id="top"] {
+    scroll-margin-top: 6rem;
+  }
+}
