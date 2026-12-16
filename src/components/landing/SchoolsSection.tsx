@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   School,
   Building2,
@@ -16,13 +15,14 @@ import {
 import { FadeUp, RevealLine } from "./ScrollAnimations";
 import { SITE, hasContactChannel } from "@/lib/site";
 import { SparkLine, EqBars, ProgressRing } from "./MicroVisuals";
+import { AutoPilotBar, AutoPilotControl, AutoPilotHint, useAutoPilot } from "./AutoPilot";
 
 const phases = [
   {
     num: "01",
     title: "Diagnóstico",
     duration: "1 a 2 semanas",
-    desc: "Conhecemos a escola, os cursos e as turmas. Definimos uma disciplina e um conjunto de alunos para o piloto.",
+    desc: "Conhecemos a escola, os cursos e as turmas. Definimos a disciplina, as turmas e os indicadores do primeiro período de utilização.",
     items: ["Reunião com a direção pedagógica", "Escolha da disciplina e das turmas", "Definição dos indicadores a acompanhar"],
   },
   {
@@ -34,9 +34,9 @@ const phases = [
   },
   {
     num: "03",
-    title: "Piloto acompanhado",
+    title: "Acompanhamento",
     duration: "1 período",
-    desc: "O EDU entra em uso real com acompanhamento próximo. No fim, revemos resultados e decidimos o alargamento.",
+    desc: "O EDU entra em uso real com acompanhamento próximo. No fim, revemos resultados com a direção e decidimos o alargamento.",
     items: ["Acompanhamento semanal", "Relatório de progresso por turma", "Reunião de balanço e próximos passos"],
   },
 ];
@@ -69,7 +69,7 @@ const PhasePreview = ({ index }: { index: number }) => {
     return (
       <div className="space-y-2.5">
         <p className="text-[9px] tracking-[0.22em] uppercase text-foreground/40">
-          Definição do piloto
+          Definição do âmbito
         </p>
         {[
           { label: "Curso", value: "por definir" },
@@ -151,7 +151,7 @@ const PhasePreview = ({ index }: { index: number }) => {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-[9px] tracking-[0.22em] uppercase text-foreground/40">
-          Painel do piloto
+          Acompanhamento por turma
         </p>
         <EqBars count={5} />
       </div>
@@ -185,26 +185,14 @@ const PhasePreview = ({ index }: { index: number }) => {
   );
 };
 
+const SCHOOLS_INTERVAL = 7000;
+
 const SchoolsSection = () => {
   const canContact = hasContactChannel();
-  const [index, setIndex] = useState(0);
-  const [locked, setLocked] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-20%" });
-
-  // Tour automático das fases; pára assim que a pessoa interage.
-  useEffect(() => {
-    if (!inView || locked) return;
-    const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % phases.length);
-    }, 5200);
-    return () => window.clearInterval(id);
-  }, [inView, locked]);
-
-  const select = (i: number) => {
-    setLocked(true);
-    setIndex(i);
-  };
+  const { ref, index, select, resume, mode, running } = useAutoPilot({
+    length: phases.length,
+    interval: SCHOOLS_INTERVAL,
+  });
 
   return (
     <section id="escolas" className="relative py-20 md:py-32 overflow-hidden scroll-mt-24">
@@ -227,15 +215,18 @@ const SchoolsSection = () => {
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-10 md:mb-14">
           <FadeUp delay={0.1}>
             <h2 className="text-[clamp(1.5rem,6vw,3.5rem)] leading-[1.05] font-thin tracking-[-0.02em]">
-              Levar o EDU a uma turma antes de o levar à escola
+              Uma introdução faseada, com a escola a decidir cada passo
             </h2>
           </FadeUp>
           <FadeUp delay={0.2}>
             <p className="text-sm md:text-base font-light text-foreground/70 leading-relaxed max-w-xl">
-              Trabalhamos por piloto. Começa-se com uma disciplina e um grupo
-              restrito, mede-se o que muda e só depois se alarga. Sem contratos
-              longos nem promessas que ainda não podemos provar.
+              A entrada é faseada: começa-se por uma disciplina e por um conjunto
+              definido de turmas, mede-se o que muda e só depois se alarga. Sem
+              contratos longos nem promessas que ainda não podemos provar.
             </p>
+            <AutoPilotHint>
+              As três fases avançam sozinhas. Clica numa fase para explorar ao teu ritmo.
+            </AutoPilotHint>
           </FadeUp>
         </div>
 
@@ -293,14 +284,23 @@ const SchoolsSection = () => {
                 })}
               </div>
 
-              {/* linha de progresso das fases */}
-              <div className="h-px bg-border/40 relative">
-                <motion.div
-                  className="absolute inset-y-0 left-0 bg-primary/70"
-                  animate={{ width: `${((index + 1) / phases.length) * 100}%` }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              {/* linha de progresso / tempo até à próxima fase */}
+              {running ? (
+                <AutoPilotBar
+                  running={running}
+                  cycleKey={index}
+                  interval={SCHOOLS_INTERVAL}
+                  className="bg-border/40"
                 />
-              </div>
+              ) : (
+                <div className="h-px bg-border/40 relative">
+                  <motion.div
+                    className="absolute inset-y-0 left-0 bg-primary/70"
+                    animate={{ width: `${((index + 1) / phases.length) * 100}%` }}
+                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              )}
 
               <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
                 <div className="p-5 md:p-8">
@@ -347,21 +347,29 @@ const SchoolsSection = () => {
                     </motion.div>
                   </AnimatePresence>
 
-                  <div className="mt-6 flex items-center gap-2">
+                  <div className="mt-6 flex flex-wrap items-center gap-2">
                     {phases.map((_, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => select(i)}
-                        aria-label={`Ir para a fase ${i + 1}`}
-                        className={`h-1 rounded-full transition-all duration-500 ${
-                          i === index ? "w-8 bg-primary" : "w-3 bg-border hover:bg-primary/40"
-                        }`}
-                      />
+                        aria-label={`Ver a fase ${i + 1}`}
+                        aria-pressed={i === index}
+                        className="group flex h-6 items-center px-0.5"
+                      >
+                        <span
+                          className={`h-1 rounded-full transition-all duration-500 ${
+                            i === index ? "w-8 bg-primary" : "w-3 bg-border group-hover:bg-primary/40"
+                          }`}
+                        />
+                      </button>
                     ))}
-                    <span className="ml-2 text-[9px] tracking-[0.18em] uppercase text-foreground/25">
-                      {locked ? "a explorar" : "tour automático"}
-                    </span>
+                    <AutoPilotControl
+                      mode={mode}
+                      running={running}
+                      onResume={resume}
+                      className="ml-1"
+                    />
                   </div>
                 </div>
 
@@ -438,11 +446,11 @@ const SchoolsSection = () => {
                 </div>
                 <div>
                   <h3 className="text-base md:text-lg font-light mb-1.5">
-                    Quer testar com uma turma?
+                    Quer avaliar o EDU na sua escola?
                   </h3>
                   <p className="text-xs md:text-sm font-light text-foreground/65 leading-relaxed max-w-xl">
-                    Diga-nos a escola, o curso e a disciplina. Respondemos com uma
-                    proposta de piloto ajustada à realidade da escola.
+                    Diga-nos a escola, o curso e a disciplina. Preparamos uma proposta
+                    de introdução faseada, ajustada à realidade da escola.
                   </p>
                 </div>
               </div>

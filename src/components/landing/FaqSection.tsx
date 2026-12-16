@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: "Quanto custa?",
-    a: "Os preços ainda não estão publicados. Nesta fase, o registo dá acesso antecipado à plataforma sem compromisso. Escolas interessadas podem pedir uma proposta de piloto, sem contrato longo.",
+    a: "Os preços ainda não estão publicados. Nesta fase, o registo dá acesso antecipado à plataforma sem compromisso. Para escolas, as condições são definidas caso a caso, sem contrato longo.",
   },
   {
     q: "Os encarregados vêem as conversas do aluno?",
@@ -46,15 +46,15 @@ const faqs = [
   },
   {
     q: "Como são tratados os dados de menores?",
-    a: "O acesso é separado por perfil — aluno, encarregado, professor e escola — e cada escola decide quem vê o quê. Não há publicidade dirigida a alunos. Os documentos de privacidade e termos serão publicados antes da abertura ao público.",
+    a: "Se fores menor de idade, utiliza a plataforma com conhecimento e autorização do teu encarregado de educação. Consulta a Política de Privacidade e os Termos de Utilização no rodapé do site.",
   },
   {
     q: "Como levo o EDU para a minha escola?",
-    a: "O processo começa por um diagnóstico com a direção pedagógica, seguido de formação de professores e de um piloto acompanhado com uma disciplina e algumas turmas. Só depois se decide o alargamento.",
+    a: "O processo começa por um diagnóstico com a direção pedagógica, seguido de formação de professores e de utilização acompanhada com uma disciplina e um conjunto de turmas. Só depois se decide o alargamento.",
   },
   {
     q: "Para que níveis e cursos foi pensado?",
-    a: "Foi pensado para o ensino técnico em Angola e para as disciplinas onde há mais procura de apoio. O catálogo oficial por nível ainda está a ser fechado — se o seu curso tem uma disciplina específica, diga-nos.",
+    a: "Foi pensado para o ensino técnico em Angola e para as disciplinas onde há mais procura de apoio. O catálogo oficial por nível ainda está a ser fechado.",
   },
 ];
 
@@ -74,7 +74,7 @@ const faqJsonLd = {
 const quickFacts = [
   { icon: ShieldCheck, label: "Acessos separados por perfil" },
   { icon: WifiOff, label: "Requer ligação à internet" },
-  { icon: Building2, label: "Pilotos com escolas" },
+  { icon: Building2, label: "Acompanhamento a escolas" },
 ];
 
 const FaqSection = () => {

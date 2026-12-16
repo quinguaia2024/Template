@@ -2,6 +2,12 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { FadeUp } from "./ScrollAnimations";
 import dashboardImg from "@/assets/dashboard-visual.jpg";
+import dashboardImg1440 from "@/assets/dashboard-visual-1440.jpg";
+import dashboardImg960 from "@/assets/dashboard-visual-960.jpg";
+import { responsiveImage } from "@/lib/images";
+
+const dashboard = responsiveImage(dashboardImg960, dashboardImg1440, dashboardImg);
+const dashboardSizes = "(min-width: 1024px) 560px, 100vw";
 
 const steps = [
   { num: "01", label: "Professor envia materiais", icon: "↑" },
@@ -45,8 +51,23 @@ const HowItWorksSection = () => {
         <div className="md:hidden mb-8">
           <FadeUp>
             <div className="relative rounded-2xl overflow-hidden">
-              <img src={dashboardImg} alt="Dashboard Mentor Digital" className="w-full rounded-2xl" />
+              <img
+                {...dashboard}
+                sizes={dashboardSizes}
+                alt="Dashboard Mentor Digital"
+                width={1920}
+                height={1080}
+                className="w-full rounded-2xl photo-media"
+                loading="lazy"
+                decoding="async"
+              />
+              <div aria-hidden className="photo-layer photo-tint photo-tint-soft" />
+              <div aria-hidden className="photo-layer photo-shade" />
+              <div aria-hidden className="photo-layer photo-grain photo-grain-soft" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent rounded-2xl" />
+              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[9px] tracking-[0.18em] uppercase font-light text-white/60 backdrop-blur-sm">
+                Vista ilustrativa
+              </span>
               <motion.div
                 animate={{ top: ["0%", "100%", "0%"] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -90,8 +111,23 @@ const HowItWorksSection = () => {
               style={{ y: dashY, scale: dashScale }}
               className="relative rounded-2xl overflow-hidden"
             >
-              <img src={dashboardImg} alt="Dashboard Mentor Digital" className="w-full rounded-2xl" />
+              <img
+                {...dashboard}
+                sizes={dashboardSizes}
+                alt="Dashboard Mentor Digital"
+                width={1920}
+                height={1080}
+                className="w-full rounded-2xl photo-media"
+                loading="lazy"
+                decoding="async"
+              />
+              <div aria-hidden className="photo-layer photo-tint photo-tint-soft" />
+              <div aria-hidden className="photo-layer photo-shade" />
+              <div aria-hidden className="photo-layer photo-grain photo-grain-soft" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent rounded-2xl" />
+              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[9px] tracking-[0.18em] uppercase font-light text-white/60 backdrop-blur-sm">
+                Vista ilustrativa
+              </span>
               <motion.div
                 animate={{ top: ["0%", "100%", "0%"] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}

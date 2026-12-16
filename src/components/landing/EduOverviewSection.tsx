@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { FadeUp, RevealLine } from "./ScrollAnimations";
 import EduDemoPanel from "./EduDemoPanel";
+import { AutoPilotHint } from "./AutoPilot";
 import { GridField, DotMatrix, EqBars } from "./MicroVisuals";
 
 /**
@@ -131,6 +132,9 @@ const EduOverviewSection = () => {
           {/* Demo interactiva */}
           <FadeUp delay={0.15} className="lg:sticky lg:top-28">
             <EduDemoPanel />
+            <AutoPilotHint>
+              As dúvidas passam sozinhas. Clica numa para explorar ao teu ritmo.
+            </AutoPilotHint>
           </FadeUp>
         </div>
 

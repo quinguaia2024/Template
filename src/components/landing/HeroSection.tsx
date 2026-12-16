@@ -1,44 +1,62 @@
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { MagneticWrap } from "./ScrollAnimations";
 import { useTheme } from "@/components/ThemeProvider";
 import { AUTH_ROUTES } from "@/auth/constants";
 import heroBg from "@/assets/hero-bg.jpg";
+import heroBg1440 from "@/assets/hero-bg-1440.jpg";
+import heroBg960 from "@/assets/hero-bg-960.jpg";
 import aiBrain from "@/assets/ai-brain.jpg";
+import aiBrain1440 from "@/assets/ai-brain-1440.jpg";
+import aiBrain960 from "@/assets/ai-brain-960.jpg";
 import studentImg from "@/assets/student-visual.jpg";
+import studentImg1440 from "@/assets/student-visual-1440.jpg";
+import studentImg960 from "@/assets/student-visual-960.jpg";
 import parentImg from "@/assets/parent-visual.jpg";
+import parentImg1440 from "@/assets/parent-visual-1440.jpg";
+import parentImg960 from "@/assets/parent-visual-960.jpg";
 import teacherImg from "@/assets/teacher-visual.jpg";
+import teacherImg1440 from "@/assets/teacher-visual-1440.jpg";
+import teacherImg960 from "@/assets/teacher-visual-960.jpg";
+import { responsiveImage } from "@/lib/images";
 
+// Cada slide traz três larguras (960/1440/1920) para que telemóveis descarreguem
+// uma versão leve; o `src` de recurso é sempre a variante pequena.
 const slides = [
   {
-    img: heroBg,
+    image: responsiveImage(heroBg960, heroBg1440, heroBg),
     subtitle: "Educação orientada por EDU",
     title: ["O futuro da", "educação"],
     accent: 1,
+    grade: false,
   },
   {
-    img: studentImg,
+    image: responsiveImage(studentImg960, studentImg1440, studentImg),
     subtitle: "Para estudantes",
     title: ["Aprende com", "o EDU"],
     accent: 1,
+    grade: true,
   },
   {
-    img: parentImg,
+    image: responsiveImage(parentImg960, parentImg1440, parentImg),
     subtitle: "Para encarregados",
     title: ["Acompanha", "em tempo real"],
     accent: 0,
+    grade: true,
   },
   {
-    img: teacherImg,
+    image: responsiveImage(teacherImg960, teacherImg1440, teacherImg),
     subtitle: "Para professores",
     title: ["O EDU aprende", "consigo"],
     accent: 1,
+    grade: true,
   },
   {
-    img: aiBrain,
+    image: responsiveImage(aiBrain960, aiBrain1440, aiBrain),
     subtitle: "Tecnologia angolana",
     title: ["Mentor Digital", "começa aqui"],
     accent: 0,
+    grade: true,
   },
 ];
 
@@ -51,6 +69,8 @@ const HeroSection = () => {
   const touchStart = useRef(0);
   const { theme } = useTheme();
   const isDark = theme === "dark";
+  const reduceMotion = useReducedMotion();
+  const inView = useInView(ref, { margin: "0px" });
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -65,14 +85,17 @@ const HeroSection = () => {
     setCurrent(next);
   }, [current]);
 
-  // Auto-advance
+  // Auto-advance — só com o hero visível e sem preferência por menos movimento.
+  const autoPlay = !reduceMotion && inView;
+
   useEffect(() => {
-    const timer = setInterval(() => {
+    if (!autoPlay) return;
+    const timer = window.setInterval(() => {
       setDirection(1);
       setCurrent((p) => (p + 1) % slides.length);
     }, INTERVAL);
-    return () => clearInterval(timer);
-  }, [current]);
+    return () => window.clearInterval(timer);
+  }, [current, autoPlay]);
 
   // Touch swipe
   const onTouchStart = (e: React.TouchEvent) => {
@@ -146,11 +169,20 @@ const HeroSection = () => {
             className="absolute inset-0"
           >
             <img
-              src={slide.img}
+              {...slide.image}
+              sizes="100vw"
               alt=""
-              className="w-full h-full object-cover"
+              className={`w-full h-full object-cover ${slide.grade ? "photo-media" : ""}`}
               draggable={false}
+              loading={current === 0 ? "eager" : "lazy"}
+              decoding="async"
             />
+            {slide.grade && (
+              <>
+                <div aria-hidden className="photo-layer photo-tint" />
+                <div aria-hidden className="photo-layer photo-grain" />
+              </>
+            )}
           </motion.div>
         </AnimatePresence>
 
@@ -261,19 +293,23 @@ const HeroSection = () => {
             <button
               key={i}
               onClick={() => goTo(i)}
-              className="relative p-1 group"
-              aria-label={`Slide ${i + 1}`}
+              className="relative px-1 py-3 group"
+              aria-label={`Ir para o slide ${i + 1}`}
+              aria-current={i === current ? "true" : undefined}
             >
               <div className={`w-8 md:w-12 h-0.5 rounded-full overflow-hidden ${isDark ? 'bg-white/20' : 'bg-foreground/30'}`}>
-                {i === current && (
-                  <motion.div
-                    className="h-full bg-primary rounded-full"
-                    initial={{ width: "0%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: INTERVAL / 1000, ease: "linear" }}
-                    key={`progress-${current}`}
-                  />
-                )}
+                {i === current &&
+                  (autoPlay ? (
+                    <motion.div
+                      className="h-full bg-primary rounded-full"
+                      initial={{ width: "0%" }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: INTERVAL / 1000, ease: "linear" }}
+                      key={`progress-${current}`}
+                    />
+                  ) : (
+                    <span className="block h-full w-full rounded-full bg-primary" />
+                  ))}
               </div>
             </button>
           ))}
@@ -285,15 +321,19 @@ const HeroSection = () => {
             {String(current + 1).padStart(2, "0")}
           </span>
           <div className={`w-px h-12 relative overflow-hidden ${isDark ? 'bg-white/10' : 'bg-foreground/30'}`}>
-            <motion.div
-              className="w-full bg-primary"
-              initial={{ height: "0%" }}
-              animate={{ height: "100%" }}
-              transition={{ duration: INTERVAL / 1000, ease: "linear" }}
-              key={`bar-${current}`}
-            />
+            {autoPlay ? (
+              <motion.div
+                className="w-full bg-primary"
+                initial={{ height: "0%" }}
+                animate={{ height: "100%" }}
+                transition={{ duration: INTERVAL / 1000, ease: "linear" }}
+                key={`bar-${current}`}
+              />
+            ) : (
+              <span className="block h-full w-full bg-primary" />
+            )}
           </div>
-          <span className={`text-[10px] tracking-[0.2em] font-light ${isDark ? 'text-white/40' : 'text-foreground/100'}`}>
+          <span className={`text-[10px] tracking-[0.2em] font-light drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)] ${isDark ? 'text-white/80' : 'text-foreground'}`}>
             {String(slides.length).padStart(2, "0")}
           </span>
         </div>

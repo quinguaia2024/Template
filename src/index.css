@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -17,6 +15,8 @@
 
     --primary: 210.8 65.33% 33.92%;
     --primary-foreground: 0 0% 100%;
+    /* usado quando o primary é texto (não fundo): mantém contraste AA */
+    --primary-readable: 210.8 65.33% 30%;
 
     --secondary: 28 90% 42%;
     --secondary-foreground: 0 0% 100%;
@@ -61,6 +61,7 @@
 
     --primary: 210.8 65.33% 33.92%;
     --primary-foreground: 0 0% 100%;
+    --primary-readable: 210.8 72% 64%;
 
     --secondary: 28 100% 58%;
     --secondary-foreground: 220 20% 3%;
@@ -99,10 +100,11 @@
     @apply border-border transition-[border-color] duration-500;
   }
 
-  @media (pointer: fine) {
-    * {
-      cursor: none;
-    }
+  /* Cursor nativo escondido apenas quando o cursor personalizado está activo
+     (ver CursorFollower: exige rato e ausência de prefers-reduced-motion). */
+  .has-custom-cursor,
+  .has-custom-cursor * {
+    cursor: none;
   }
 
   html, body {
@@ -205,6 +207,51 @@
 
   .line-decoration {
     background: linear-gradient(180deg, hsl(var(--primary) / 0.4), transparent);
+  }
+
+  /* Tratamento editorial das fotografias.
+     Uma só linguagem para todas as imagens: base monocromática, duotone da
+     marca, vinheta e grão. As intensidades ficam em variáveis para afinar
+     caso a caso sem mexer no markup.
+     Nota: as fotografias originais são muito escuras (luminância média ~20/255),
+     por isso o filtro levanta a exposição (brightness 1.18) em vez de a baixar —
+     sem isto o tratamento apagava a imagem em vez de a uniformizar. */
+  .photo-media {
+    filter: grayscale(0.9) contrast(0.96) brightness(1.18) saturate(0.4);
+  }
+
+  .photo-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .photo-tint {
+    background: hsl(var(--primary));
+    mix-blend-mode: color;
+    opacity: var(--photo-tint, 0.34);
+  }
+
+  .photo-shade {
+    background:
+      radial-gradient(120% 110% at 50% 35%, transparent 42%, hsl(215 45% 6% / 0.34) 100%),
+      linear-gradient(180deg, hsl(215 45% 8% / 0.14), transparent 45%);
+  }
+
+  .photo-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
+    mix-blend-mode: overlay;
+    opacity: var(--photo-grain, 0.22);
+  }
+
+  /* Variantes mais discretas, para imagens de interface. */
+  .photo-tint-soft {
+    opacity: 0.2;
+  }
+
+  .photo-grain-soft {
+    opacity: 0.16;
   }
 
   .landing-page {

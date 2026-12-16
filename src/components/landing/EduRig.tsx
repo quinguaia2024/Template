@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import eduBody from "@/assets/edu/edu-body.png";
+import eduBody from "@/assets/edu/edu-body.webp";
 
 export type EduMood = "idle" | "attentive" | "excited" | "sleeping" | "talking";
 
@@ -122,7 +122,15 @@ const EduRig = ({ mood, className }: EduRigProps) => {
 
   return (
     <div ref={rootRef} className={className} style={{ position: "relative" }}>
-      <img src={eduBody} alt="EDU — Educador Digital do Mentor Digital" draggable={false} className="block h-auto w-full" />
+      <img
+        src={eduBody}
+        alt="EDU — Educador Digital do Mentor Digital"
+        width={480}
+        height={751}
+        decoding="async"
+        draggable={false}
+        className="block h-auto w-full"
+      />
 
       {/* Rosto vetorial: olhos + boca */}
       <svg

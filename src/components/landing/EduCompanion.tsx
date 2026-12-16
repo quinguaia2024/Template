@@ -396,7 +396,7 @@ const EduCompanion = () => {
             }
           }}
           aria-label="Esconder o EDU"
-          className="absolute -top-1 -left-1 grid h-5 w-5 place-items-center rounded-full border border-border/60 bg-card/90 text-[10px] leading-none text-muted-foreground opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+          className="absolute -top-1.5 -left-1.5 grid h-8 w-8 place-items-center rounded-full border border-border/60 bg-card/90 text-sm leading-none text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
         >
           ×
         </button>

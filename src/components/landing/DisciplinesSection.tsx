@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Code2,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { FadeUp, RevealLine } from "./ScrollAnimations";
 import { GridField, OrbitRings } from "./MicroVisuals";
+import { AutoPilotBar, AutoPilotControl, AutoPilotHint, useAutoPilot } from "./AutoPilot";
 
 /**
  * TODO(conteúdo): validar com o produto a lista oficial de disciplinas, níveis e tópicos.
@@ -74,9 +74,14 @@ const planned = [
   { icon: Wrench, title: "Mecânica" },
 ];
 
+const DISCIPLINES_INTERVAL = 6000;
+
 const DisciplinesSection = () => {
-  const [activeId, setActiveId] = useState(available[0].id);
-  const active = available.find((item) => item.id === activeId) ?? available[0];
+  const { ref, index, select, resume, mode, running } = useAutoPilot({
+    length: available.length,
+    interval: DISCIPLINES_INTERVAL,
+  });
+  const active = available[index] ?? available[0];
 
   return (
     <section id="disciplinas" className="relative py-20 md:py-32 overflow-hidden scroll-mt-24">
@@ -108,34 +113,52 @@ const DisciplinesSection = () => {
               Escolhe uma disciplina e vê a trilha que o EDU usa para explicar,
               treinar e revisar. É a mesma estrutura que encontras na plataforma.
             </p>
+            <AutoPilotHint>
+              As disciplinas passam sozinhas. Clica numa para explorar ao teu ritmo.
+            </AutoPilotHint>
           </FadeUp>
         </div>
 
         {/* Console de disciplinas */}
         <FadeUp delay={0.1}>
-          <div className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl overflow-hidden">
-            <div className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-border/40">
+          <div
+            ref={ref}
+            className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 md:px-6 py-3">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <span className="text-[9px] tracking-[0.28em] uppercase text-foreground/50">
                   Catálogo EDU
                 </span>
               </div>
-              <span className="text-[9px] tracking-[0.2em] uppercase text-foreground/30">
-                06 disciplinas ativas
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="hidden sm:inline text-[9px] tracking-[0.2em] uppercase text-foreground/30">
+                  06 disciplinas ativas
+                </span>
+                <AutoPilotControl mode={mode} running={running} onResume={resume} />
+              </div>
             </div>
+            {running ? (
+              <AutoPilotBar
+                running={running}
+                cycleKey={index}
+                interval={DISCIPLINES_INTERVAL}
+              />
+            ) : (
+              <div className="h-px bg-border/40" />
+            )}
 
             <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
               {/* lista */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-px bg-border/30 border-b lg:border-b-0 lg:border-r border-border/30">
                 {available.map((item, i) => {
-                  const isActive = item.id === activeId;
+                  const isActive = item.id === active.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setActiveId(item.id)}
+                      onClick={() => select(i)}
                       aria-pressed={isActive}
                       className={`relative group flex items-center gap-3 px-4 py-3.5 text-left transition-colors duration-300 ${
                         isActive ? "bg-primary/10" : "bg-card/80 hover:bg-primary/5"
@@ -295,14 +318,14 @@ const DisciplinesSection = () => {
 
             <div className="mt-5 pt-4 border-t border-border/40 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
               <p className="text-xs font-light text-foreground/55 leading-relaxed">
-                A ordem de entrada depende da procura. Se a sua escola precisa de
-                uma destas disciplinas, diga-nos.
+                A ordem de entrada depende da procura. O modelo de adopção por
+                escola começa pelas disciplinas prioritárias.
               </p>
               <a
                 href="#escolas"
                 className="inline-flex items-center gap-2 text-[11px] tracking-[0.15em] uppercase font-light text-primary whitespace-nowrap group"
               >
-                Falar com a escola
+                Ver modelo para escolas
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </a>
             </div>

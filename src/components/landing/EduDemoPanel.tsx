@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ListChecks, RotateCcw, ArrowUpRight, Sparkles } from "lucide-react";
 import EduRig from "./EduRig";
+import { AutoPilotBar, AutoPilotControl, useAutoPilot } from "./AutoPilot";
 
 type Demo = {
   id: string;
@@ -53,19 +54,25 @@ const DEMOS: Demo[] = [
 
 type Phase = "idle" | "thinking" | "typing" | "done";
 
+/** Tempo de leitura da resposta antes de passar à dúvida seguinte. */
+const DEMO_INTERVAL = 6000;
+
 const EduDemoPanel = () => {
   const reduceMotion = useReducedMotion();
-  const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(wrapRef, { once: true, margin: "-12%" });
-  const [activeId, setActiveId] = useState(DEMOS[0].id);
   const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [typed, setTyped] = useState("");
   const thinkTimer = useRef<number | undefined>();
   const typeTimer = useRef<number | undefined>();
 
-  const active = DEMOS.find((d) => d.id === activeId) ?? DEMOS[0];
+  const { ref, index, select, hold, resume, mode, running, inView } = useAutoPilot({
+    length: DEMOS.length,
+    interval: DEMO_INTERVAL,
+    enabled: phase === "done",
+  });
+
+  const active = DEMOS[index] ?? DEMOS[0];
 
   useEffect(() => {
     if (!inView) return;
@@ -101,7 +108,7 @@ const EduDemoPanel = () => {
       window.clearTimeout(thinkTimer.current);
       window.clearInterval(typeTimer.current);
     };
-  }, [inView, activeId, run, reduceMotion, active.answer]);
+  }, [inView, active.id, run, reduceMotion, active.answer]);
 
   // Mantém a última linha da resposta visível dentro da janela de conversa.
   useEffect(() => {
@@ -121,6 +128,14 @@ const EduDemoPanel = () => {
   }, []);
 
   const replay = () => {
+    hold();
+    setPhase("idle");
+    setTyped("");
+    setRun((value) => value + 1);
+  };
+
+  const choose = (next: number) => {
+    select(next);
     setPhase("idle");
     setTyped("");
     setRun((value) => value + 1);
@@ -130,7 +145,7 @@ const EduDemoPanel = () => {
     phase === "thinking" ? "a pensar" : phase === "typing" ? "a escrever" : "online";
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div ref={ref} className="relative">
       {/* halo */}
       <div className="absolute -inset-6 rounded-[2rem] bg-primary/5 blur-2xl pointer-events-none" />
 
@@ -298,21 +313,31 @@ const EduDemoPanel = () => {
         </div>
 
         {/* pickers */}
-        <div className="border-t border-border/40 px-4 md:px-5 py-3.5 bg-background/30">
-          <div className="flex items-center gap-2 mb-2.5">
-            <Sparkles className="w-3 h-3 text-primary/60" />
-            <span className="text-[9px] tracking-[0.22em] uppercase text-foreground/40">
+        {running ? (
+          <AutoPilotBar
+            running={running}
+            cycleKey={index}
+            interval={DEMO_INTERVAL}
+          />
+        ) : (
+          <div className="h-px bg-border/40" />
+        )}
+        <div className="px-4 md:px-5 py-3.5 bg-background/30">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
+            <span className="inline-flex items-center gap-2 text-[9px] tracking-[0.22em] uppercase text-foreground/40">
+              <Sparkles className="w-3 h-3 text-primary/60" />
               Experimenta outra dúvida
             </span>
+            <AutoPilotControl mode={mode} running={running} onResume={resume} />
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            {DEMOS.map((demo) => {
-              const isActive = demo.id === activeId;
+            {DEMOS.map((demo, i) => {
+              const isActive = i === index;
               return (
                 <button
                   key={demo.id}
                   type="button"
-                  onClick={() => setActiveId(demo.id)}
+                  onClick={() => choose(i)}
                   aria-pressed={isActive}
                   className={`group flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-all duration-300 ${
                     isActive

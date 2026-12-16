@@ -38,7 +38,7 @@ const Footer = () => {
               href="#top"
               className="text-sm tracking-[0.2em] uppercase font-light text-foreground"
             >
-              Mentor <span className="text-primary">Digital</span>
+              Mentor <span className="text-primary-readable">Digital</span>
             </a>
             <p className="mt-3 text-sm md:text-base font-light text-foreground/70 leading-[1.8] max-w-xs">
               Plataforma de aprendizagem personalizada para Angola. Aprende com
@@ -139,7 +139,7 @@ const Footer = () => {
               href="#escolas"
               className="inline-flex items-center gap-2 mt-4 text-[10px] tracking-[0.2em] uppercase font-light text-primary-foreground bg-primary rounded-full px-4 py-2 hover:opacity-90 transition-opacity"
             >
-              Falar com a escola
+              Ver modelo para escolas
             </a>
           </div>
         </div>
@@ -150,19 +150,18 @@ const Footer = () => {
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {/* TODO(conteúdo): criar páginas de Privacidade e Termos antes do lançamento público. */}
-            <span
-              className="text-xs font-light text-foreground/55 cursor-not-allowed"
-              title="Documento ainda não publicado"
+            <a
+              href="/privacy"
+              className="text-xs font-light text-foreground/55 hover:text-foreground transition-colors"
             >
-              Privacidade (em breve)
-            </span>
-            <span
-              className="text-xs font-light text-foreground/55 cursor-not-allowed"
-              title="Documento ainda não publicado"
+              Privacidade
+            </a>
+            <a
+              href="/terms"
+              className="text-xs font-light text-foreground/55 hover:text-foreground transition-colors"
             >
-              Termos (em breve)
-            </span>
+              Termos de Utilização
+            </a>
             <span className="text-xs font-light text-foreground/60">
               Multiverse Development
             </span>

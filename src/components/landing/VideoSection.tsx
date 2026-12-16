@@ -172,7 +172,10 @@ const VideoSection = () => {
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     const diff = touchStart.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) diff > 0 ? next() : prev();
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) next();
+      else prev();
+    }
   };
 
   const current = testimonials[active];
@@ -307,8 +310,9 @@ const VideoSection = () => {
               <button
                 key={i}
                 onClick={() => setActive(i)}
-                className="relative p-1"
+                className="relative px-0.5 py-3"
                 aria-label={`Testemunho ${i + 1}`}
+                aria-current={i === active ? "true" : undefined}
               >
                 <div className="w-8 md:w-10 h-0.5 rounded-full bg-foreground/15 overflow-hidden">
                   {i === active && (

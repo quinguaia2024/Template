@@ -2,27 +2,37 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from "fram
 import { useRef, useEffect, useState } from "react";
 import { FadeUp, RevealLine } from "./ScrollAnimations";
 import studentImg from "@/assets/student-visual.jpg";
+import studentImg1440 from "@/assets/student-visual-1440.jpg";
+import studentImg960 from "@/assets/student-visual-960.jpg";
 import parentImg from "@/assets/parent-visual.jpg";
+import parentImg1440 from "@/assets/parent-visual-1440.jpg";
+import parentImg960 from "@/assets/parent-visual-960.jpg";
 import teacherImg from "@/assets/teacher-visual.jpg";
+import teacherImg1440 from "@/assets/teacher-visual-1440.jpg";
+import teacherImg960 from "@/assets/teacher-visual-960.jpg";
+import { responsiveImage } from "@/lib/images";
 
 const pillars = [
   {
     tag: "Alunos",
     title: "Aprende com o EDU",
     desc: "O teu educador digital que se adapta ao teu ritmo.",
-    img: studentImg,
+    img: responsiveImage(studentImg960, studentImg1440, studentImg),
+    sizes: "(min-width: 1024px) 480px, 82vw",
   },
   {
     tag: "Encarregados",
     title: "Alertas em tempo real",
     desc: "Saiba sempre como está o seu filho.",
-    img: parentImg,
+    img: responsiveImage(parentImg960, parentImg1440, parentImg),
+    sizes: "(min-width: 1024px) 480px, 82vw",
   },
   {
     tag: "Professores",
     title: "O EDU aprende consigo",
     desc: "Envie materiais. O EDU personaliza o percurso.",
-    img: teacherImg,
+    img: responsiveImage(teacherImg960, teacherImg1440, teacherImg),
+    sizes: "(min-width: 1024px) 480px, 82vw",
   },
 ];
 
@@ -98,14 +108,22 @@ const Mobile3DCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: num
       >
         {/* Parallax image layer */}
         <motion.img
-          src={pillar.img}
+          {...pillar.img}
+          sizes={pillar.sizes}
           alt={pillar.tag}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover photo-media"
+          loading="lazy"
+          decoding="async"
           style={{
             scale: 1.15,
             translateZ: -30,
           }}
         />
+
+        {/* Tratamento editorial */}
+        <div aria-hidden className="photo-layer photo-tint" />
+        <div aria-hidden className="photo-layer photo-shade" />
+        <div aria-hidden className="photo-layer photo-grain" />
 
         {/* Gradient overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
@@ -227,15 +245,21 @@ const PillarCard = ({ pillar, index }: { pillar: typeof pillars[0]; index: numbe
         >
           <motion.div style={{ scale: imgScale }}>
             <motion.img
-              src={pillar.img}
+              {...pillar.img}
+              sizes={pillar.sizes}
               alt={pillar.tag}
-              className="w-full aspect-[4/3] object-cover rounded-2xl"
+              className="w-full aspect-[4/3] object-cover rounded-2xl photo-media"
+              loading="lazy"
+              decoding="async"
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1 }}
             />
           </motion.div>
+          <div aria-hidden className="photo-layer photo-tint" />
+          <div aria-hidden className="photo-layer photo-shade" />
+          <div aria-hidden className="photo-layer photo-grain" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent rounded-2xl" />
           <motion.div
             initial={{ opacity: 0, y: 20 }}
